@@ -1,0 +1,36 @@
+# Large / generated artifacts — keep the directory structure (READMEs, schemas,
+# placeholders) but never commit payloads.
+data/raw/**
+data/interim/**
+data/processed/**
+!data/**/README.md
+!data/**/*.schema.json
+# Manifests are small provenance files: keep them.
+!data/manifests/**
+
+checkpoints/**
+!checkpoints/README.md
+
+results/runs/**
+!results/README.md
+!results/runs/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# TensorBoard / logs
+*.tfevents.*
+*.log
+
+# OS
+.DS_Store

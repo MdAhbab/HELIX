@@ -1,0 +1,84 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "helix"
+version = "0.1.0"
+description = "Research implementation of HELIX, an adaptive joint DNA/RNA sequence model."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Md Ahbab Hamid Khan" }]
+keywords = ["genomics", "dna", "rna", "biological-sequence-model", "state-space", "mamba", "bioinformatics"]
+
+# Core dependencies. Kept intentionally lean so correctness tests run without any
+# custom CUDA kernels. Install the matching PyTorch CUDA build first on GPU hosts.
+dependencies = [
+    "torch>=2.2",
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+    "scipy>=1.10",
+    "scikit-learn>=1.3",
+    "tqdm>=4.65",
+]
+
+[project.optional-dependencies]
+# Optional accelerated state-space kernels. Built from source on the target GPU host with
+# `pip install --no-build-isolation` against the installed torch.
+mamba = ["mamba-ssm>=2.2", "causal-conv1d>=1.4"]
+# Experiment tracking beyond the built-in JSONL/CSV/TensorBoard loggers.
+logging = ["tensorboard>=2.14", "wandb>=0.16"]
+# Interpretability extras (sequence logos). Optional; MEME/PWM export needs none of these.
+interpret = ["logomaker>=0.8", "matplotlib>=3.7"]
+data = ["datasets>=3.0", "pandas>=2.0", "pyarrow>=15"]
+# External baselines (python -m helix.baselines). The DNA models ship trust_remote_code files that
+# need transformers<5; caduceus and LDARNet also need the mamba extra (CUDA only).
+baselines = ["transformers>=4.44,<5", "peft>=0.10", "huggingface_hub>=0.24", "einops>=0.7", "optree>=0.11"]
+# RNA baselines (rinalmo_micro, rnafm) load through multimolecule, which requires transformers>=5. That
+# conflicts with the pin above, so install this group into a separate environment (or pip --target).
+baselines-rna = ["multimolecule>=0.2", "transformers>=5", "peft>=0.10"]
+dev = [
+    "pytest>=7.4",
+    "pytest-timeout>=2.1",
+    "ruff>=0.4",
+    "mypy>=1.8",
+    "types-PyYAML",
+]
+
+[project.scripts]
+helix = "helix.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+helix = ["py.typed"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM"]
+ignore = ["E741", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+# Test bodies favour explicit, slightly-long calls over indirection.
+"tests/*" = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_unused_configs = true
+ignore_missing_imports = true
+follow_imports = "silent"
+files = ["src/helix"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "cuda: requires an NVIDIA GPU",
+]

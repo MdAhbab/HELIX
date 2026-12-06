@@ -1,0 +1,22 @@
+{
+  "id": "<user>/helix-eval-suite",
+  "title": "helix-eval-suite",
+  "code_file": "helix_eval_runner.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "<user>/helix-code",
+    "<user>/helix-mamba-wheels",
+    "<user>/helix-mamba-wheels-cu13",
+    "<user>/helix-ckpt-final"
+  ],
+  "kernel_sources": [
+    "<user>/helix-eval-data"
+  ],
+  "competition_sources": [],
+  "model_sources": []
+}

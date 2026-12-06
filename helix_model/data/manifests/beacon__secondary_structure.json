@@ -1,0 +1,33 @@
+{
+  "name": "beacon/secondary_structure",
+  "source_url": "https://huggingface.co/collections/jiahaozhang2003/beacon",
+  "license": "upstream BEACON task sources; see Ren et al., NeurIPS 2024",
+  "version": "0.0.0",
+  "description": "Ren et al., BEACON (NeurIPS 2024 Datasets and Benchmarks)",
+  "n_records": 13419,
+  "content_sha256": "a4999c0118e6f50ebd4c6fd08e34a1b57ef5afb8b3aef68495b4256d20f68c9a",
+  "preprocessing": {
+    "reader": "ingest",
+    "source_files": []
+  },
+  "split_stats": {
+    "source_partitions": {
+      "test": 1305,
+      "train": 10814,
+      "validation": 1300
+    }
+  },
+  "created_at": "2026-10-23T16:26:28",
+  "extra": {
+    "source_checksums": {},
+    "source_reference": "hf://jiahaozhang2003/beacon-secondary-structure/secondary_structure",
+    "source_repository": "jiahaozhang2003/beacon-secondary-structure",
+    "source_revision": "3a50bdf8fcfbb3149974da2a9279dccd4d7a26fd",
+    "source_fingerprints": {
+      "train": "5ad6179896ea51e4",
+      "validation": "a5d4fb10aa4d250f",
+      "test": "0d3f5b9657917a6a"
+    },
+    "upstream_license": ""
+  }
+}

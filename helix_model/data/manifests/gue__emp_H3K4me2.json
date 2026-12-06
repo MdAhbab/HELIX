@@ -1,0 +1,33 @@
+{
+  "name": "gue/emp_H3K4me2",
+  "source_url": "https://huggingface.co/datasets/leannmlindsey/GUE",
+  "license": "see DNABERT-2 repository (Apache-2.0 code; datasets per original sources)",
+  "version": "0.0.0",
+  "description": "Zhou et al., DNABERT-2 (2023); GUE benchmark",
+  "n_records": 30683,
+  "content_sha256": "25be190ffc36f97d3111e4752d4b87759a688f977843061a9357525dc2edb1d2",
+  "preprocessing": {
+    "reader": "ingest",
+    "source_files": []
+  },
+  "split_stats": {
+    "source_partitions": {
+      "dev": 3069,
+      "test": 3069,
+      "train": 24545
+    }
+  },
+  "created_at": "2026-10-23T16:25:30",
+  "extra": {
+    "source_checksums": {},
+    "source_reference": "hf://leannmlindsey/GUE/emp_H3K4me2",
+    "source_repository": "leannmlindsey/GUE",
+    "source_revision": "240df51a2cd2c0fb1d88efffaf86e8d1e477f932",
+    "source_fingerprints": {
+      "train": "13bc0b16379ac6a1",
+      "test": "4a6ffe36ab68fbd5",
+      "dev": "540d903cfc1379b3"
+    },
+    "upstream_license": ""
+  }
+}

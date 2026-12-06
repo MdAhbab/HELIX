@@ -1,0 +1,115 @@
+# HELIX-research_16gb: the practical local default, tuned to fit a single
+# NVIDIA RTX 5070 Ti (16 GB, sm_120, CUDA 12.8+, BF16) under WSL2. Backbone is
+# 10 blocks at width 384 with curriculum-length training. This is the profile the
+# user actually trains; it is deliberately smaller than the paper reference.
+#
+# NOTE: this trains on the target GPU box, not on the macOS dev machine. On CPU it
+# will run but slowly; use `tiny` for local smoke tests.
+extends: tiny
+profile: research_16gb
+device: cuda
+dtype: auto  # BF16 on the RTX 5070 Ti when the installed PyTorch build supports it
+
+model:
+  embedding:
+    hidden_size: 384
+  motif_conv:
+    kernel_widths: [3, 5, 7, 11, 15]
+    channels_per_width: 40  # 5 widths x 40 = 200 -> projected to 384
+  tokenizer:
+    target_compression: 6.0
+    use_rar: true
+  backbone:
+    hidden_size: 384
+    n_blocks: 10
+    attn_every: 4
+    ssm_state_dim: 16
+    ssm_backend: auto  # uses mamba-ssm if importable, else portable fallback
+    attn_num_heads: 6
+    attn_window: 256  # compact local SDPA; BiMamba carries global context
+    attn_query_chunk_size: 64  # cap local-attention workspace on 16 GB cards
+    mlp_ratio: 2.67
+    rc_equivariant: false
+  motif_module:
+    n_filters: 256
+    filter_width: 15
+    cross_attn_heads: 6
+  heads:
+    projection_dim: 256
+    n_domains: 8
+    motif_presence_dim: 256
+    rna_structure: true
+
+data:
+  max_length: 4096
+  pad_to_multiple: 16
+  length_buckets: [512, 1024, 2048, 4096]
+  num_workers: 8
+  pin_memory: true
+  split_group_key: species
+  split_seed: 0  # same species split for every training seed (seed only changes training)
+
+loss:
+  lambda_nce: 0.2
+  lambda_supcon: 0.2
+  lambda_dom: 0.1
+  lambda_motif: 0.05
+  lambda_ratio: 0.1
+  lambda_struct: 0.1
+  lambda_rc: 0.05
+  lambda_vicreg: 0.1
+  grl_warmup_steps: 2000
+
+train:
+  max_steps: 200000
+  batch_size: 8
+  grad_accum_steps: 4
+  grad_clip: 1.0
+  optimizer:
+    lr: 0.0006
+    weight_decay: 0.05
+    fused: true
+  scheduler:
+    name: cosine
+    warmup_steps: 2000
+    min_lr_ratio: 0.1
+  activation_checkpointing: true
+  compile: false  # enable only after correctness is established
+  log_every: 50
+  eval_every: 2000
+  val_max_batches: 64  # periodic validation on 512 evenly spaced held-out windows
+  ckpt_every: 2000
+  keep_last_n: 3
+
+peft:
+  mode: routed
+  lora_rank: 16
+  lora_alpha: 32.0
+  orthogonality_lambda: 0.1
+  ewc_lambda: 0.0  # EWC is meaningful only for shared sequential adapters
+  replay_buffer_size: 0
+  replay_batch: 0
+  router: learned
+
+eval:
+  metrics: [mcc, macro_f1, auroc, auprc, spearman, accuracy]
+  batch_size: 8
+
+# Four-stage curriculum: tokenizer/motif stabilisation -> joint short-context ->
+# longer-context extension -> (downstream probing/PEFT is run separately).
+curriculum:
+  - name: stabilize
+    max_length: 1024
+    steps: 5000
+    loss_scales: { lambda_nce: 0.0, lambda_supcon: 0.0, lambda_dom: 0.0 }
+    grl_scale: 0.0
+  - name: joint_short
+    max_length: 1024
+    steps: 60000
+    loss_scales: {}
+    grl_scale: 1.0
+  - name: long_context
+    max_length: 4096
+    steps: 135000
+    loss_scales: {}
+    grl_scale: 1.0

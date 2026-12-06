@@ -1,0 +1,33 @@
+{
+  "name": "gue/human_tf_0",
+  "source_url": "https://huggingface.co/datasets/leannmlindsey/GUE",
+  "license": "see DNABERT-2 repository (Apache-2.0 code; datasets per original sources)",
+  "version": "0.0.0",
+  "description": "Zhou et al., DNABERT-2 (2023); GUE benchmark",
+  "n_records": 34378,
+  "content_sha256": "6779eb16d82eb411e6cd2f734fe3292e20b845e8f910601045365f021d48509f",
+  "preprocessing": {
+    "reader": "ingest",
+    "source_files": []
+  },
+  "split_stats": {
+    "source_partitions": {
+      "dev": 1000,
+      "test": 1000,
+      "train": 32378
+    }
+  },
+  "created_at": "2026-10-23T16:25:38",
+  "extra": {
+    "source_checksums": {},
+    "source_reference": "hf://leannmlindsey/GUE/human_tf_0",
+    "source_repository": "leannmlindsey/GUE",
+    "source_revision": "240df51a2cd2c0fb1d88efffaf86e8d1e477f932",
+    "source_fingerprints": {
+      "train": "c92eb742c1f3b1e1",
+      "test": "64fa291781a15867",
+      "dev": "9c1aa863372eab7e"
+    },
+    "upstream_license": ""
+  }
+}

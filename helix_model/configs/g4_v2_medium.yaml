@@ -1,0 +1,105 @@
+# HELIX-g4_v2_medium: ~50M-parameter HELIX-v2 profile sized for a ~200-unit Colab G4
+# (RTX PRO 6000 Blackwell, 96 GB, bf16, fused Mamba) final run (~185 usable units).
+#
+# Combines the Wave 1 architectural/efficiency upgrades (confirm winners on Kaggle T4
+# Wave 1 before launching on G4; toggle lambda_jepa / attn_every from Wave 1 results):
+#   - Modality-conditional strand symmetry (DNA RC-symmetric + dual-strand PWM; RNA 5'->3')
+#   - Position-indexed bidirectional hourglass + 1-layer base-resolution gated U-Net refiner
+#   - Pruned motif cross-attn / routing; Max+Mean PWM FiLM segment context
+#   - Single-view SSL (SIGReg; no pos/rc backward views -> batch 64 x 1 on 96 GB G4)
+#   - FP16-safe backbone norms (RMSNorm + QK-Norm + LayerScale 0.1) for clean T4 fine-tuning
+extends: g4_final
+profile: g4_v2_medium
+device: cuda
+dtype: bf16
+
+model:
+  embedding:
+    hidden_size: 512
+  motif_conv:
+    kernel_widths: [3, 5, 7, 11, 15]
+    channels_per_width: 48  # 5 x 48 = 240 -> projected to 512
+  tokenizer:
+    target_compression: 6.0
+    use_rar: true
+    rc_symmetric_router: true
+    rc_symmetric_dna_only: true
+    bidirectional_upsample: true
+    intra_segment_pos: true
+    max_intra_segment_pos: 32
+  backbone:
+    hidden_size: 512
+    n_blocks: 12
+    attn_every: 4  # 9 BiMamba + 3 attention; set to 1 if v2_full_attn wins Wave 1
+    attn_num_heads: 8
+    attn_window: 256
+    attn_query_chunk_size: 128
+    mlp_ratio: 2.67
+    norm_type: rmsnorm
+    qk_norm: true
+    layer_scale_init: 0.1
+  motif_module:
+    n_filters: 256
+    filter_width: 15
+    use_cross_attention: false
+    condition_routing: false
+    segment_context: true
+    segment_context_mode: max_mean_film
+    dual_strand_dna: true
+    init: database
+    init_motif_files:
+      - dna:data/raw/motifs/jaspar/JASPAR2024_CORE_non-redundant_pfms_meme.txt
+      - rna:data/raw/motifs/rbp/motif_databases/RNA/Ray2013_rbp_All_Species.meme
+    init_trainable: true
+  heads:
+    projection_dim: 256
+    latent_predictor: false  # set true if v2_full_jepa beats v2_full per GPU-h in Wave 1
+  local_refiner_layers: 1
+  local_refiner_kernel: 7
+
+data:
+  augmentation:
+    dna_only_reverse_complement: true
+
+loss:
+  lambda_nce: 0.0
+  lambda_supcon: 0.0
+  lambda_vicreg: 0.0
+  lambda_rc: 0.0
+  rc_dna_only: true
+  lambda_sigreg: 0.05
+  lambda_jepa: 0.0  # set to 0.1 if v2_full_jepa beats v2_full per GPU-h in Wave 1
+
+train:
+  # Placeholder; size from the 200-step G4 timing probe (~75k-95k steps at batch 64).
+  max_steps: 85000
+  batch_size: 64
+  grad_accum_steps: 1
+  activation_checkpointing: false
+  optimizer:
+    lr: 0.0005
+    weight_decay: 0.05
+    fused: true
+  scheduler:
+    name: cosine
+    warmup_steps: 2000
+    min_lr_ratio: 0.1
+  ckpt_every: 1000
+  eval_every: 1000
+
+curriculum:
+  - name: stabilize
+    max_length: 1024
+    steps: 2500
+    loss_scales: { lambda_dom: 0.0 }
+    grl_scale: 0.0
+  - name: joint_short
+    max_length: 1024
+    steps: 74000
+    loss_scales: {}
+    grl_scale: 1.0
+  - name: long_context
+    max_length: 4096
+    steps: 8500
+    loss_scales: {}
+    grl_scale: 1.0

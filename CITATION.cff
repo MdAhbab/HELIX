@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use HELIX in your research, please cite this software and the accompanying paper."
+title: "HELIX: Motif-Conditioned Dynamic Compression for Joint DNA and RNA Sequence Modeling"
+type: software
+version: 1.0.0
+authors:
+  - family-names: "Khan"
+    given-names: "Md Ahbab Hamid"
+    affiliation: "iOmics Lab, Department of Computer Science and Engineering, United International University"
+  - family-names: "Azim"
+    given-names: "Riasat"
+    email: "riasat@cse.uiu.ac.bd"
+    affiliation: "iOmics Lab, Department of Computer Science and Engineering, United International University"
+repository-code: "https://github.com/MdAhbab/HELIX"
+license: Apache-2.0
+keywords:
+  - nucleotide foundation model
+  - DNA sequence modeling
+  - RNA sequence modeling
+  - dynamic chunking
+  - position weight matrix
+  - state-space model
+  - bioinformatics

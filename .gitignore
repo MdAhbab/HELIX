@@ -1,0 +1,67 @@
+# Local environments and caches
+.venv*
+venv/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Model checkpoints, binaries, and large genomic payloads
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.parquet
+*.fa
+*.fa.*
+*.fasta
+*.fasta.*
+*.fna
+*.fna.*
+*.gz
+!helix_model/tests/fixtures/**
+
+# HELIX data, checkpoints, and generated results (small manifests and metadata stay tracked)
+helix_model/data/raw/
+helix_model/data/interim/
+helix_model/data/processed/
+helix_model/data/shards/
+helix_model/data/datasets/
+!helix_model/data/pretrain_sources.json
+!helix_model/data/eval_extra_sources.json
+!helix_model/data/manifests/
+!helix_model/data/manifests/*.json
+!helix_model/data/README.md
+helix_model/checkpoints/*
+!helix_model/checkpoints/README.md
+helix_model/configs/runs/
+helix_model/configs/ablations/
+helix_model/results/runs/
+helix_model/results/paper/
+helix_model/results/ablations/
+helix_artifacts*
+
+# Cloud outputs, staged bundles, generated batch folders, and pre-built wheels
+cloud/results/
+cloud/_bundle/
+cloud/colab/_wheels_sm120/
+cloud/kaggle/**/batches/
+cloud/kaggle/**/batches_*/
+
+# Credentials never belong here
+kaggle.json
+access_token
+*.env
+
+# Packaging, logs, and editor/OS files
+build/
+dist/
+*.log
+*.tfevents.*
+.DS_Store
+.idea/
+.vscode/

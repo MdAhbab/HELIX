@@ -1,0 +1,135 @@
+# HELIX-tiny: minimal profile for CI, unit tests and the CPU smoke workflow.
+# Everything here is chosen to run in seconds on a laptop CPU. It is NOT a research
+# configuration. Values omitted fall back to the dataclass defaults in
+# helix.config.schema. h0 (embedding) == h (backbone) == 64 keeps dims simple.
+profile: tiny
+seed: 1337
+device: cpu       # tiny is the CI/smoke profile; CPU keeps scatter ops deterministic
+dtype: fp32
+deterministic: true
+
+run:
+  output_root: results/runs
+  checkpoint_root: checkpoints
+  tensorboard: false
+  wandb: false
+
+model:
+  embedding:
+    hidden_size: 64
+    aux_track_dim: 0
+    dropout: 0.1
+  motif_conv:
+    kernel_widths: [3, 5, 7]
+    channels_per_width: 16
+    dropout: 0.05
+  tokenizer:
+    target_compression: 4.0
+    use_gumbel: false
+    use_rar: false
+    two_stage: false
+  backbone:
+    hidden_size: 64
+    n_blocks: 2
+    attn_every: 2
+    ssm_state_dim: 8
+    ssm_conv_width: 4
+    ssm_expand: 2
+    ssm_backend: portable
+    attn_num_heads: 2
+    attn_window: 0
+    mlp_ratio: 2.0
+    dropout: 0.1
+    rc_equivariant: false
+  motif_module:
+    n_filters: 16
+    filter_width: 7
+    use_cross_attention: true
+    cross_attn_heads: 2
+  heads:
+    mlm: true
+    projection: true
+    projection_dim: 32
+    domain_classifier: true
+    n_domains: 2
+    motif_presence: true
+    motif_presence_dim: 16
+    rna_structure: false
+    pooling: mean
+
+data:
+  max_length: 128
+  min_length: 16
+  pad_to_multiple: 8
+  masking:
+    mlm_probability: 0.15
+    mean_span_length: 3.0
+  augmentation:
+    reverse_complement_prob: 0.5
+  length_buckets: [64, 128]
+  num_workers: 0
+  val_fraction: 0.2
+  test_fraction: 0.2
+
+loss:
+  lambda_mlm: 1.0
+  lambda_nce: 0.1
+  lambda_supcon: 0.1
+  lambda_dom: 0.1
+  lambda_motif: 0.05
+  lambda_ratio: 0.1     # empirically drives compression to the target on the tiny profile
+  lambda_struct: 0.0
+  lambda_rc: 0.0
+  lambda_vicreg: 0.0
+  grl_lambda_max: 1.0
+  grl_warmup_steps: 20
+
+train:
+  max_steps: 50
+  batch_size: 4
+  grad_accum_steps: 1
+  grad_clip: 1.0
+  optimizer:
+    name: adamw
+    lr: 0.001
+    weight_decay: 0.01
+    fused: false
+  scheduler:
+    name: cosine
+    warmup_steps: 5
+    min_lr_ratio: 0.1
+  activation_checkpointing: false
+  compile: false
+  log_every: 5
+  eval_every: 25
+  ckpt_every: 25
+  keep_last_n: 2
+
+peft:
+  lora_rank: 4
+  lora_alpha: 8.0
+  orthogonality_lambda: 0.1
+  ewc_lambda: 0.0
+  replay_buffer_size: 0
+  replay_batch: 0
+  router: known
+
+eval:
+  metrics: [mcc, macro_f1, accuracy]
+  batch_size: 4
+  probe_max_steps: 20
+
+# Staged curriculum: (1) stabilise the tokenizer/motif module on short windows with
+# only reconstruction + ratio + motif losses, then (2) turn on the contrastive and
+# domain-adversarial terms at full length.
+curriculum:
+  - name: stabilize
+    max_length: 64
+    steps: 20
+    loss_scales: { lambda_nce: 0.0, lambda_supcon: 0.0, lambda_dom: 0.0 }
+    grl_scale: 0.0
+  - name: joint
+    max_length: 128
+    steps: 30
+    loss_scales: {}
+    grl_scale: 1.0

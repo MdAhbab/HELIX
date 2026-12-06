@@ -1,0 +1,30 @@
+MEME version 5.5.8 (fixture)
+
+ALPHABET= ACGU
+
+Background letter frequencies (from uniform background):
+A 0.25000 C 0.25000 G 0.25000 U 0.25000 
+
+MOTIF RNCMPT00001 RBPA
+
+letter-probability matrix: alength= 4 w= 7 nsites= 20 E= 0
+  0.970000	  0.010000	  0.010000	  0.010000	
+  0.010000	  0.010000	  0.010000	  0.970000	
+  0.970000	  0.010000	  0.010000	  0.010000	
+  0.010000	  0.010000	  0.010000	  0.970000	
+  0.010000	  0.010000	  0.970000	  0.010000	
+  0.010000	  0.010000	  0.010000	  0.970000	
+  0.970000	  0.010000	  0.010000	  0.010000	
+
+URL http://example.org/RNCMPT00001
+
+MOTIF RNCMPT00002 RBPB
+
+letter-probability matrix: alength= 4 w= 5 nsites= 20 E= 0
+  0.700000	  0.100000	  0.100000	  0.100000	
+  0.100000	  0.100000	  0.100000	  0.700000	
+  0.100000	  0.100000	  0.700000	  0.100000	
+  0.100000	  0.100000	  0.100000	  0.700000	
+  0.700000	  0.100000	  0.100000	  0.100000	
+
+URL http://example.org/RNCMPT00002

@@ -1,0 +1,76 @@
+# HELIX-t4_ablation: Kaggle T4 (sm_75, fp16 only) ablation profile. Width 256, 6 blocks,
+# curriculum at length 1024. One run is sized to fit ~5.5 h on one T4 (see
+# cloud/kaggle/helix-gpu-probe for the measured throughput and recommended max_steps).
+# Speed settings (../planning/archive/changes_perf.md): 32 sequences per optimizer step as one
+# micro-batch (was 16 x 2: same tokens per step, half the launches), activation
+# checkpointing on (batch 32 needs it on a T4, see train), and
+# 4 pinned-memory DataLoader workers. The batch, positive view and RC view share one
+# stacked encoder pass (train.fuse_views, on by default).
+extends: research_16gb
+profile: t4_ablation
+device: cuda
+dtype: fp16
+
+model:
+  embedding:
+    hidden_size: 256
+  tokenizer:
+    # Part of the full model (one extra embedding + motif-conv + PWM + router pass per
+    # forward; the backbone is unchanged). The no_rc_sym_router ablation turns it off.
+    rc_symmetric_router: true
+  backbone:
+    hidden_size: 256
+    n_blocks: 6
+    attn_every: 3
+    attn_num_heads: 4
+  motif_module:
+    n_filters: 128
+    cross_attn_heads: 4
+    # The full model primes the bank from the JASPAR 2024 CORE and Ray2013 RBP files
+    # under data/raw/motifs (96 DNA + 32 RNA filters at 75:25), trainable. Those files
+    # ship with the code on Kaggle; evaluation does not read them. pwm_random_init and
+    # pwm_db_frozen are the controls.
+    init: database
+    init_motif_files:
+      - dna:data/raw/motifs/jaspar/JASPAR2024_CORE_non-redundant_pfms_meme.txt
+      - rna:data/raw/motifs/rbp/motif_databases/RNA/Ray2013_rbp_All_Species.meme
+    init_trainable: true
+  heads:
+    motif_presence_dim: 128
+
+data:
+  # Species ids as in data/pretrain_sources.json; these always stay in train.
+  split_pin:
+    train: [homo_sapiens_GRCh38, mus_musculus_GRCm39, saccharomyces_cerevisiae_R64_1_1, rnacentral_multi]
+  max_length: 1024
+  length_buckets: [512, 1024]
+  num_workers: 4  # DataLoader worker processes (fork on Kaggle's Linux)
+  pin_memory: true
+
+train:
+  # Probe v3 (T4, fused Mamba): 3.72 s/step over the first 40 steps, when the router has not
+  # yet compressed (ratio ~1.0-1.7); later steps are cheaper. 6000 steps fit ~6 h per run.
+  max_steps: 6000
+  # 32 sequences per optimizer step, as before (was batch 16 x accumulation 2).
+  batch_size: 32
+  grad_accum_steps: 1
+  # Without checkpointing batch 32 runs out of the T4's 15 GB in the uncompressed first
+  # steps (probe v3); with it, peak VRAM is 7.5 GB.
+  activation_checkpointing: true
+  scheduler:
+    warmup_steps: 500
+  eval_every: 1000
+  ckpt_every: 500
+  val_max_batches: 32
+
+curriculum:
+  - name: stabilize
+    max_length: 1024
+    steps: 500
+    loss_scales: { lambda_nce: 0.0, lambda_supcon: 0.0, lambda_dom: 0.0 }
+    grl_scale: 0.0
+  - name: joint_short
+    max_length: 1024
+    steps: 5500
+    loss_scales: {}
+    grl_scale: 1.0

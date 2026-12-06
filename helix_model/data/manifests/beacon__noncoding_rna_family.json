@@ -1,0 +1,33 @@
+{
+  "name": "beacon/noncoding_rna_family",
+  "source_url": "https://huggingface.co/collections/jiahaozhang2003/beacon",
+  "license": "upstream BEACON task sources; see Ren et al., NeurIPS 2024",
+  "version": "0.0.0",
+  "description": "Ren et al., BEACON (NeurIPS 2024 Datasets and Benchmarks)",
+  "n_records": 8920,
+  "content_sha256": "aae2994b98b13a7ff05903ae4e722168d64c30476a0d19df3b6c6f806abd341f",
+  "preprocessing": {
+    "reader": "ingest",
+    "source_files": []
+  },
+  "split_stats": {
+    "source_partitions": {
+      "test": 2600,
+      "train": 5670,
+      "validation": 650
+    }
+  },
+  "created_at": "2026-10-23T16:26:27",
+  "extra": {
+    "source_checksums": {},
+    "source_reference": "hf://jiahaozhang2003/beacon-noncoding-rna-family/noncoding_rna_family",
+    "source_repository": "jiahaozhang2003/beacon-noncoding-rna-family",
+    "source_revision": "9e00903b4b3d26e249825346e8ca2e0c59d6cc4a",
+    "source_fingerprints": {
+      "train": "c567bd52a0d7c56a",
+      "validation": "5f66235c17092714",
+      "test": "02971c9eaa5a2a06"
+    },
+    "upstream_license": ""
+  }
+}

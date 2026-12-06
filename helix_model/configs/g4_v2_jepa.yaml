@@ -1,0 +1,49 @@
+# HELIX final profile, JEPA arm (docs/HELIX_FINAL_PREREG.md, 2026-11-29): the Gate 1 arm with the best raw probe MCC
+# (v2_full_jepa 0.496 +- 0.006, 3 seeds, T4) at the g4_v2_medium scale. It trains side by side with g4_v2_attn on one
+# GPU; the better of the two after the Phase 3 evaluation is the paper's HELIX, the other goes into the ablation table.
+#
+# Differences from g4_v2_medium:
+#   - attn_every 3 (8 BiMamba + 4 attention blocks): the same 1-in-3 attention share as the screened T4 model
+#     (6 blocks, attn_every 3). The attention window stays 256; the BiMamba blocks carry the global context.
+#   - JEPA latent prediction on (heads.latent_predictor, lambda_jepa 0.1), SIGReg 0.05: as in v2_full_jepa.
+#   - The same WSD schedule, recipe, data and seed as g4_v2_attn (the driver sets max_steps, curriculum, decay).
+extends: g4_v2_medium
+profile: g4_v2_jepa
+
+model:
+  backbone:
+    attn_every: 3
+  heads:
+    latent_predictor: true
+
+loss:
+  lambda_sigreg: 0.05
+  lambda_jepa: 0.1
+
+train:
+  max_steps: 100000  # placeholder; the driver writes the planned total
+  scheduler:
+    name: wsd
+    warmup_steps: 2000
+    restart_step: 0
+    rewarm_steps: 2000
+    peak_ratio: 1.0
+    decay_steps: 15000  # placeholder
+    min_lr_ratio: 0.1
+
+curriculum:
+  - name: stabilize
+    max_length: 1024
+    steps: 2500
+    loss_scales: { lambda_dom: 0.0 }
+    grl_scale: 0.0
+  - name: joint_short
+    max_length: 1024
+    steps: 90500
+    loss_scales: {}
+    grl_scale: 1.0
+  - name: long_context
+    max_length: 4096
+    steps: 7000
+    loss_scales: {}
+    grl_scale: 1.0

@@ -1,0 +1,31 @@
+{
+  "name": "genomic_benchmarks/demo_human_or_worm",
+  "source_url": "https://github.com/ML-Bioinfo-CEITEC/genomic_benchmarks",
+  "license": "Apache-2.0",
+  "version": null,
+  "description": "Gresova et al., Genomic Benchmarks (2023)",
+  "n_records": 100000,
+  "content_sha256": "077d0ea9b745e3cf5ae09af6fea78f86c4fb90b773984ca85d97c77e8e91a94e",
+  "preprocessing": {
+    "reader": "ingest",
+    "source_files": [
+      "raw\\genomic_benchmarks\\demo_human_or_worm\\test.csv",
+      "raw\\genomic_benchmarks\\demo_human_or_worm\\train.csv"
+    ]
+  },
+  "split_stats": {
+    "source_partitions": {
+      "test": 25000,
+      "train": 75000
+    }
+  },
+  "created_at": "2026-10-23T16:26:07",
+  "extra": {
+    "source_checksums": {
+      "raw\\genomic_benchmarks\\demo_human_or_worm\\test.csv": "fac5cf6f4c98d30dd1c296941dc8e621e5d5b0006db7c074e7a1b263af3f18b3",
+      "raw\\genomic_benchmarks\\demo_human_or_worm\\train.csv": "2ce3be04f07052b25d9d7c4e1add04eb986bb692275ae1c7f3222b9d82ab35f4"
+    },
+    "source_repository": "katarinagresova/Genomic_Benchmarks_demo_human_or_worm",
+    "source_revision": "a4f7f76b18a38f43ff3a7d5e8299408c3c121df2"
+  }
+}

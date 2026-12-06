@@ -1,0 +1,33 @@
+{
+  "name": "gue/prom_core_tata",
+  "source_url": "https://huggingface.co/datasets/leannmlindsey/GUE",
+  "license": "see DNABERT-2 repository (Apache-2.0 code; datasets per original sources)",
+  "version": "0.0.0",
+  "description": "Zhou et al., DNABERT-2 (2023); GUE benchmark",
+  "n_records": 6130,
+  "content_sha256": "03f531fdca8dc0d282a8f5f740abf780d06615087d91b7db3e2faf12c854514e",
+  "preprocessing": {
+    "reader": "ingest",
+    "source_files": []
+  },
+  "split_stats": {
+    "source_partitions": {
+      "dev": 613,
+      "test": 613,
+      "train": 4904
+    }
+  },
+  "created_at": "2026-10-23T16:25:56",
+  "extra": {
+    "source_checksums": {},
+    "source_reference": "hf://leannmlindsey/GUE/prom_core_tata",
+    "source_repository": "leannmlindsey/GUE",
+    "source_revision": "240df51a2cd2c0fb1d88efffaf86e8d1e477f932",
+    "source_fingerprints": {
+      "train": "2118d431d9229148",
+      "test": "9d3493ca5478ebed",
+      "dev": "573fe701965ed759"
+    },
+    "upstream_license": ""
+  }
+}

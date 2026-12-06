@@ -1,0 +1,33 @@
+{
+  "name": "nt/H3K4me1",
+  "source_url": "https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks_revised",
+  "license": "not declared on the dataset card (empty metadata at the pinned revision); built from ENCODE, SCREEN, EPDnew and GENCODE V44 data, see the card",
+  "version": "851f9946252e90c665cdb3cc3eedb78f1f26197c",
+  "description": "Dalla-Torre et al., Nucleotide Transformer, Nature Methods 22 (2025); revised downstream tasks",
+  "n_records": 33000,
+  "content_sha256": "028ced27373da7db769b9cc4040a3fa4736ec47a27753ff8f7fb266401af8a1f",
+  "preprocessing": {
+    "reader": "ingest",
+    "source_files": [
+      "raw/nt/851f9946252e90c665cdb3cc3eedb78f1f26197c/H3K4me1/train.parquet",
+      "raw/nt/851f9946252e90c665cdb3cc3eedb78f1f26197c/H3K4me1/test.parquet"
+    ]
+  },
+  "split_stats": {
+    "source_partitions": {
+      "test": 3000,
+      "train": 30000
+    }
+  },
+  "created_at": "2026-10-24T16:09:59",
+  "extra": {
+    "source_checksums": {
+      "raw/nt/851f9946252e90c665cdb3cc3eedb78f1f26197c/H3K4me1/train.parquet": "97c3e6951974bbd4b8e012f1290fdb0ef22755b3d98cead2da9320a85b505a57",
+      "raw/nt/851f9946252e90c665cdb3cc3eedb78f1f26197c/H3K4me1/test.parquet": "44217939f3e43d6ec34bbbd2113e48e3688d2c0675d5b67c3540785692468fbd"
+    },
+    "source_reference": "hf://InstaDeepAI/nucleotide_transformer_downstream_tasks_revised/H3K4me1",
+    "source_repository": "InstaDeepAI/nucleotide_transformer_downstream_tasks_revised",
+    "source_revision": "851f9946252e90c665cdb3cc3eedb78f1f26197c",
+    "source_origin": "download"
+  }
+}

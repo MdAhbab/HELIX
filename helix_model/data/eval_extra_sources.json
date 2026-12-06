@@ -1,0 +1,119 @@
+{
+  "note": "Evaluation-only. NOT part of pretrain_sources.json. No data downloaded locally; fetch in the cloud job.",
+  "hf_datasets": [
+    {
+      "repo_id": "InstaDeepAI/nucleotide_transformer_downstream_tasks_revised",
+      "repo_type": "dataset",
+      "commit_sha": "851f9946252e90c665cdb3cc3eedb78f1f26197c",
+      "last_modified": "2025-06-30T10:37:24Z",
+      "note": "prepared by `helix prepare --source nt` (adapters.NT_REVISION must equal commit_sha); 18 tasks, 200 MB of parquet in raw/nt/<commit_sha>/ and processed/nt__<task>.jsonl"
+    },
+    {
+      "repo_id": "jiahaozhang2003/beacon-contact-map",
+      "repo_type": "dataset",
+      "commit_sha": "f2ac7d9a0999d4cf842232fbba3816232469bfc2",
+      "collection": "https://huggingface.co/collections/jiahaozhang2003/beacon"
+    },
+    {
+      "repo_id": "jiahaozhang2003/beacon-crispr-off-target",
+      "repo_type": "dataset",
+      "commit_sha": "03bb5c8b40119a06f9ea98f65b51f73dab84815c",
+      "collection": "https://huggingface.co/collections/jiahaozhang2003/beacon"
+    },
+    {
+      "repo_id": "jiahaozhang2003/beacon-crispr-on-target",
+      "repo_type": "dataset",
+      "commit_sha": "1bf19776a9ac65b10662be203af8f776ef6002a7",
+      "collection": "https://huggingface.co/collections/jiahaozhang2003/beacon"
+    },
+    {
+      "repo_id": "jiahaozhang2003/beacon-degradation",
+      "repo_type": "dataset",
+      "commit_sha": "1a7f78ebb2c11f028e3f9937156a6956bac87638",
+      "collection": "https://huggingface.co/collections/jiahaozhang2003/beacon"
+    },
+    {
+      "repo_id": "jiahaozhang2003/beacon-distance-map",
+      "repo_type": "dataset",
+      "commit_sha": "b41c4ff6229cb976ceb242bcc7997a0a53956224",
+      "collection": "https://huggingface.co/collections/jiahaozhang2003/beacon"
+    },
+    {
+      "repo_id": "jiahaozhang2003/beacon-isoform",
+      "repo_type": "dataset",
+      "commit_sha": "24fb86b7fb92606e9a9a019e59062d6d01bfcc0b",
+      "collection": "https://huggingface.co/collections/jiahaozhang2003/beacon"
+    },
+    {
+      "repo_id": "jiahaozhang2003/beacon-mean-ribosome-loading",
+      "repo_type": "dataset",
+      "commit_sha": "4bfd8966d00a166c5126eb6c859dce4c6f6389cb",
+      "collection": "https://huggingface.co/collections/jiahaozhang2003/beacon"
+    },
+    {
+      "repo_id": "jiahaozhang2003/beacon-modification",
+      "repo_type": "dataset",
+      "commit_sha": "9d036cd964ce764ab018666bb82b02fe0dcf9bea",
+      "collection": "https://huggingface.co/collections/jiahaozhang2003/beacon"
+    },
+    {
+      "repo_id": "jiahaozhang2003/beacon-noncoding-rna-family",
+      "repo_type": "dataset",
+      "commit_sha": "9e00903b4b3d26e249825346e8ca2e0c59d6cc4a",
+      "collection": "https://huggingface.co/collections/jiahaozhang2003/beacon"
+    },
+    {
+      "repo_id": "jiahaozhang2003/beacon-programmable-rna-switches",
+      "repo_type": "dataset",
+      "commit_sha": "0f7c667a4bbd07822992995182a7100d8161067e",
+      "collection": "https://huggingface.co/collections/jiahaozhang2003/beacon"
+    },
+    {
+      "repo_id": "jiahaozhang2003/beacon-secondary-structure",
+      "repo_type": "dataset",
+      "commit_sha": "3a50bdf8fcfbb3149974da2a9279dccd4d7a26fd",
+      "collection": "https://huggingface.co/collections/jiahaozhang2003/beacon"
+    },
+    {
+      "repo_id": "jiahaozhang2003/beacon-spliceai",
+      "repo_type": "dataset",
+      "commit_sha": "7af5b8d530887124f849112ca0b8107a7c0f5b3d",
+      "collection": "https://huggingface.co/collections/jiahaozhang2003/beacon"
+    },
+    {
+      "repo_id": "jiahaozhang2003/beacon-structural-score-imputation",
+      "repo_type": "dataset",
+      "commit_sha": "12de504155c0af0ae8ba4a27a83c64e8f60eae02",
+      "collection": "https://huggingface.co/collections/jiahaozhang2003/beacon"
+    }
+  ],
+  "ensembl_gtf": [
+    {
+      "species": "homo_sapiens",
+      "url": "https://ftp.ensembl.org/pub/release-116/gtf/homo_sapiens/Homo_sapiens.GRCh38.116.gtf.gz",
+      "local": "raw/annotation/Homo_sapiens.GRCh38.116.gtf.gz"
+    },
+    {
+      "species": "mus_musculus",
+      "url": "https://ftp.ensembl.org/pub/release-116/gtf/mus_musculus/Mus_musculus.GRCm39.116.gtf.gz"
+    },
+    {
+      "species": "danio_rerio",
+      "url": "https://ftp.ensembl.org/pub/release-116/gtf/danio_rerio/Danio_rerio.GRCz11.116.gtf.gz"
+    },
+    {
+      "species": "drosophila_melanogaster",
+      "url": "https://ftp.ensembl.org/pub/release-116/gtf/drosophila_melanogaster/Drosophila_melanogaster.BDGP6.54.63.gtf.gz",
+      "local": "raw/annotation/Drosophila_melanogaster.BDGP6.54.63.gtf.gz",
+      "note": "file name carries .63 although it sits in the release-116 directory"
+    },
+    {
+      "species": "caenorhabditis_elegans",
+      "url": "https://ftp.ensembl.org/pub/release-116/gtf/caenorhabditis_elegans/Caenorhabditis_elegans.WBcel235.63.gtf.gz"
+    },
+    {
+      "species": "arabidopsis_thaliana",
+      "url": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-63/gtf/arabidopsis_thaliana/Arabidopsis_thaliana.TAIR10.63.gtf.gz"
+    }
+  ]
+}

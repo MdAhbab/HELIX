@@ -1,0 +1,55 @@
+# HELIX final flagship profile, MLM-only arm (Wave 2 winner v2c_hybrid_cr4 at g4_v2_medium scale:
+# d=512, 12 blocks, attn_every=3 -> 8 BiMamba + 4 local-window-256 attention blocks).
+#
+# Incorporates all validated Wave 2 findings (T4 6,000-step 18-task probe + Leave-One-Out ablations):
+#   - target_compression: 4.0 (sweet spot: +0.45 pts overall, +2.23 pts RNA-2 over cr=6.0)
+#   - lambda_sigreg: 0.0 (removing SIGReg lifted representations by +2.8 pts in Gate 1b and roughly doubled effective rank)
+#   - per_modality_ratio_loss: true (keeps DNA and RNA both near 4.0x compression instead of 2.7x / 5.9x)
+#   - Modality-conditional RC symmetry, position-indexed bidirectional hourglass + 1-layer gated refiner,
+#     Max+Mean PWM FiLM segment context, and FP16-safe norms (RMSNorm + QK-Norm + LayerScale 0.1)
+#   - WSD schedule + 4,096-bp long-context stage managed by cloud/colab/g4_driver.py --v2 across G4/A100.
+extends: g4_v2_medium
+profile: g4_helix_final
+
+model:
+  tokenizer:
+    target_compression: 4.0
+  backbone:
+    attn_every: 3
+  heads:
+    latent_predictor: false
+
+loss:
+  lambda_sigreg: 0.0
+  lambda_jepa: 0.0
+  per_modality_ratio_loss: true
+  lambda_ratio: 0.1
+  lambda_struct: 0.1
+
+train:
+  max_steps: 100000  # placeholder; g4_driver.py --v2 writes the measured total
+  scheduler:
+    name: wsd
+    warmup_steps: 2000
+    restart_step: 0
+    rewarm_steps: 2000
+    peak_ratio: 1.0
+    decay_steps: 15000  # placeholder; ~15% of planned total
+    min_lr_ratio: 0.1
+
+curriculum:
+  - name: stabilize
+    max_length: 1024
+    steps: 2500
+    loss_scales: { lambda_dom: 0.0 }
+    grl_scale: 0.0
+  - name: joint_short
+    max_length: 1024
+    steps: 90500
+    loss_scales: {}
+    grl_scale: 1.0
+  - name: long_context
+    max_length: 4096
+    steps: 7000
+    loss_scales: {}
+    grl_scale: 1.0

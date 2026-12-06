@@ -1,0 +1,12 @@
+# HELIX final flagship profile, +JEPA arm (Wave 2 overall #1 among dynamic chunkers v2c_hybrid_jepa_cr4:
+# 0.5253 +- 0.0037 on the 18-task probe, RNA-2 0.7717) at g4_v2_medium scale (d=512, 12 blocks, attn_every=3).
+# Identical to g4_helix_final except latent_predictor: true and lambda_jepa: 0.1 (no SIGReg).
+extends: g4_helix_final
+profile: g4_helix_final_jepa
+
+model:
+  heads:
+    latent_predictor: true
+
+loss:
+  lambda_jepa: 0.1

@@ -1,0 +1,105 @@
+# HELIX-Base (paper reference): 16 blocks (12 BiMamba + 4 attention), width 768,
+# about 138M parameters (137,719,390 with the default heads). It is provided for
+# documentation and parameter-budget reproduction.
+#
+# HONESTY NOTE: the paper's native 131k-1M-token context is NOT practically
+# pre-trainable on a single 16 GB GPU. This profile documents the reference
+# architecture; the locally trainable configuration is `research_16gb`. Do not
+# interpret shipping this file as a claim that it was trained here.
+extends: tiny
+profile: base_paper
+dtype: auto
+
+model:
+  embedding:
+    hidden_size: 768
+  motif_conv:
+    kernel_widths: [3, 5, 7, 11, 15]
+    channels_per_width: 64
+  tokenizer:
+    target_compression: 6.0
+    use_rar: true
+    two_stage: false
+  backbone:
+    hidden_size: 768
+    n_blocks: 16          # 12 BiMamba + 4 attention (attention every 4th block)
+    attn_every: 4
+    ssm_state_dim: 16
+    ssm_backend: auto
+    attn_num_heads: 12
+    attn_window: 512  # true O(TW) local attention; SSM blocks provide global mixing
+    attn_query_chunk_size: 64
+    mlp_ratio: 2.67
+    rc_equivariant: false
+  motif_module:
+    n_filters: 256
+    filter_width: 15
+    cross_attn_heads: 12
+  heads:
+    projection_dim: 256
+    n_domains: 16
+    motif_presence_dim: 256
+    rna_structure: true
+
+data:
+  max_length: 8192
+  pad_to_multiple: 16
+  length_buckets: [1024, 2048, 4096, 8192]
+  num_workers: 16
+  pin_memory: true
+  split_group_key: species
+  split_seed: 0  # same species split for every training seed (seed only changes training)
+
+loss:
+  lambda_nce: 0.2
+  lambda_supcon: 0.2
+  lambda_dom: 0.1
+  lambda_motif: 0.05
+  lambda_ratio: 0.1
+  lambda_struct: 0.1
+  lambda_rc: 0.05
+  lambda_vicreg: 0.1
+  grl_warmup_steps: 4000
+
+train:
+  max_steps: 500000
+  batch_size: 4
+  grad_accum_steps: 16
+  optimizer:
+    lr: 0.0004
+    weight_decay: 0.05
+    fused: true
+  scheduler:
+    warmup_steps: 4000
+  activation_checkpointing: true
+  compile: false
+  log_every: 100
+  eval_every: 5000
+  val_max_batches: 64  # periodic validation on 256 evenly spaced held-out windows
+  ckpt_every: 5000
+
+peft:
+  mode: routed
+  lora_rank: 16
+  lora_alpha: 32.0
+  ewc_lambda: 0.0
+  replay_buffer_size: 0
+  replay_batch: 0
+  router: learned
+
+curriculum:
+  - name: stabilize
+    max_length: 1024
+    steps: 10000
+    loss_scales: { lambda_nce: 0.0, lambda_supcon: 0.0, lambda_dom: 0.0 }
+    grl_scale: 0.0
+  - name: joint_short
+    max_length: 2048
+    steps: 200000
+    loss_scales: {}
+    grl_scale: 1.0
+  - name: long_context
+    max_length: 8192
+    steps: 290000
+    loss_scales: {}
+    grl_scale: 1.0

@@ -1,0 +1,43 @@
+# HELIX-g4_final: Colab G4 (NVIDIA RTX PRO 6000 Blackwell, sm_120, 96 GB, bf16, fused Mamba)
+# final run at research_16gb scale. max_steps is a placeholder; size it from a measured G4
+# step time and keep the curriculum step counts summing to max_steps.
+# 96 GB holds the 4096-token stacked fused-view pass (48 rows) without activation
+# checkpointing, which saves the block recomputation in backward. If the first steps OOM
+# (the router compresses least then), tick CHECKPOINTING in the notebook: it only turns
+# train.activation_checkpointing on, so the run keeps its model and curriculum and --resume works.
+extends: research_16gb
+profile: g4_final
+device: cuda
+dtype: bf16
+
+model:
+  tokenizer:
+    rc_symmetric_router: true  # novelty in the full model; see t4_ablation for the controls
+  backbone:
+    attn_query_chunk_size: 128
+  motif_module:
+    init: database
+    init_motif_files:
+      - dna:data/raw/motifs/jaspar/JASPAR2024_CORE_non-redundant_pfms_meme.txt
+      - rna:data/raw/motifs/rbp/motif_databases/RNA/Ray2013_rbp_All_Species.meme
+    init_trainable: true
+
+loss:
+  # VICReg off (decided 2026-11-05): at T4 scale no_vicreg beat full on the frozen probe (+0.018,
+  # 15/3 tasks, p 0.001, 2 seeds) and under matched fine-tuning (+0.026 mean MCC with the lr grid,
+  # 15/18 tasks at lr 1e-4). InfoNCE stays (no_nce: -0.026).
+  lambda_vicreg: 0.0
+
+data:
+  # Species ids as in data/pretrain_sources.json; these always stay in train.
+  split_pin:
+    train: [homo_sapiens_GRCh38, mus_musculus_GRCm39, saccharomyces_cerevisiae_R64_1_1, rnacentral_multi]
+  num_workers: 8
+
+train:
+  max_steps: 200000
+  # 16 x 2 = 32 sequences per step (../planning/archive/changes_perf.md).
+  batch_size: 16
+  grad_accum_steps: 2
+  activation_checkpointing: false
+  ckpt_every: 1000

@@ -1,0 +1,31 @@
+{
+  "name": "genomic_benchmarks/human_enhancers_cohn",
+  "source_url": "https://github.com/ML-Bioinfo-CEITEC/genomic_benchmarks",
+  "license": "Apache-2.0",
+  "version": null,
+  "description": "Gresova et al., Genomic Benchmarks (2023)",
+  "n_records": 27791,
+  "content_sha256": "95a37c9a3c74f70d1a8463ac42dcbba520b28e0c6b9b29a36aa485266009a8c8",
+  "preprocessing": {
+    "reader": "ingest",
+    "source_files": [
+      "raw\\genomic_benchmarks\\human_enhancers_cohn\\test.csv",
+      "raw\\genomic_benchmarks\\human_enhancers_cohn\\train.csv"
+    ]
+  },
+  "split_stats": {
+    "source_partitions": {
+      "test": 6948,
+      "train": 20843
+    }
+  },
+  "created_at": "2026-10-23T16:26:08",
+  "extra": {
+    "source_checksums": {
+      "raw\\genomic_benchmarks\\human_enhancers_cohn\\test.csv": "3fa9740a470ff40a4593e766ec240e0b6427834ea62b26b7568532ee518217f3",
+      "raw\\genomic_benchmarks\\human_enhancers_cohn\\train.csv": "2397bbae6033b4327670f27f381391e8ffc6d1a2fe7b523293854a8c3cd200ed"
+    },
+    "source_repository": "katarinagresova/Genomic_Benchmarks_human_enhancers_cohn",
+    "source_revision": "49ef8d0d80087ece7441096afcef0123b0781ce0"
+  }
+}

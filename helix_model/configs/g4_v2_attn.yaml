@@ -1,0 +1,50 @@
+# HELIX final profile (pre-registered in docs/HELIX_FINAL_PREREG.md, 2026-11-29): the Gate 1 winner
+# v2_full_attn at the g4_v2_medium scale (h 512, 12 blocks), trained on Colab (G4 or A100, bf16).
+#
+# Gate 1 (Kaggle T4, 6000 steps, 18-task linear probe, 3 seeds each): v2_full_jepa 0.496, v2_full (hybrid)
+# 0.492, v2_full_attn 0.488 at 0.47 s/step vs 0.71 (hybrid) and 0.88 (JEPA). Attention-only gives the
+# most probe MCC per compute-hour, is fp16-stable at fine-tune lr 1e-3, and needs no mamba-ssm wheels.
+#
+# Differences from g4_v2_medium:
+#   - attn_every 1: every block is attention (no BiMamba), as in the T4 v2_full_attn runs.
+#   - attn_window 0 (global attention): on T4 (1024 bases, compression ~9) the +-256-token window already
+#     covered the whole segment sequence, so the screened model had global attention. At 4096 bases
+#     (~680 segments) a 256 window would no longer be global, and no SSM block carries global context.
+#   - WSD schedule: warm-up, constant LR, linear decay over the last part of the run. The constant phase
+#     does not depend on the total, so the run can stop on one Colab account and resume on another.
+#     train.max_steps, the curriculum and the decay length are set by cloud/colab/g4_driver.py --v2.
+extends: g4_v2_medium
+profile: g4_v2_attn
+
+model:
+  backbone:
+    attn_every: 1
+    attn_window: 0
+
+train:
+  max_steps: 100000  # placeholder; the driver writes the planned total
+  scheduler:
+    name: wsd
+    warmup_steps: 2000
+    restart_step: 0
+    rewarm_steps: 2000   # with restart_step 0 this is the warm-up: LR rises from min_lr_ratio x lr to lr
+    peak_ratio: 1.0
+    decay_steps: 15000   # placeholder; the driver sets ~15% of the planned total
+    min_lr_ratio: 0.1
+
+curriculum:
+  - name: stabilize
+    max_length: 1024
+    steps: 2500
+    loss_scales: { lambda_dom: 0.0 }
+    grl_scale: 0.0
+  - name: joint_short
+    max_length: 1024
+    steps: 90500
+    loss_scales: {}
+    grl_scale: 1.0
+  - name: long_context
+    max_length: 4096
+    steps: 7000
+    loss_scales: {}
+    grl_scale: 1.0
